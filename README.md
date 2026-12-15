@@ -2,13 +2,14 @@
 
 ## 1. About USLNDA
 
-The **US Local News Data Archive (USLNDA)** preserves local journalism across all 50 U.S. states and the District of Columbia. Since October 2025, USLNDA has crawled **5,808 local newspaper, television, and radio websites daily**. Researchers can use the archive to study how local news coverage changes over time and across communities.
-
-Browsertrix loads pages in a browser so the crawl can capture JavaScript-rendered content. USLNDA preserves HTML, stylesheets, scripts, and other web resources in Web ARChive (WARC) files at the [Internet Archive](https://archive.org/details/us-local-news-data). The public [capture index](https://archive.org/download/us-local-news-data/us-local-news-data.parquet) lists the URLs captured and when.
-
-The [processed dataset](data/) covers **June 2025 through November 2026**, including the initial months when crawl coverage varied. Of 462,108,017 index entries, 14,685,030 HTML captures matched the project’s selection criteria. StorySniffer, a URL-based classifier, flagged **9,952,816 captures as likely news articles**. A single article may appear in multiple captures.
-
-Parquet files are organized by publisher state, publisher county, and UTC capture date. Each record includes the original URL, capture timestamp, publisher location and county FIPS code, an `is_news_article` flag, and a Wayback Machine playback URL. The county identifies the publisher’s location, which may differ from the place covered in the story.
+USLNDA is **the first public large-scale ongoing longitudinal US local news repository**, which is a comprehensive archive of US local news content, publicly available at the [Internet Archive](https://archive.org/details/us-local-news-data). This project addresses the critical decline in local journalism by preserving high-fidelity web content from over **5,000 US local newspapers, TV, and radio stations across all 50 states**. 
+- **Complete Web Preservation**: Full WARC format preservation including HTML, CSS, JavaScript, and dynamic content, not just plaintext
+- **Comprehensive Local Coverage**: 5,000+ outlets across all 50 states
+- **Ongoing Longitudinal Data**: Daily crawls supporting continuous longitudinal analysis vs. fixed-period datasets
+- **High-Fidelity Capture**: Browsertrix headless browser execution captures dynamic content and JavaScript-rendered elements missed by traditional crawlers
+- **Public Access**: Free and publicly available at Internet Archive.
+- **Rich Geographic Metadata**: County-level and FIPS code information enabling fine-grained spatial analysis
+- **Browsable Archive**: Full pages accessible via Internet Archive's Wayback Machine alongside a structured dataset
 
 To cite, kindly use:
 ```bibtex
