@@ -2,14 +2,15 @@
 
 ## 1. About USLNDA
 
-USLNDA is **the first public large-scale ongoing longitudinal US local news repository**, which is a comprehensive archive of US local news content, publicly available at the [Internet Archive](https://archive.org/details/us-local-news-data). This project addresses the critical decline in local journalism by preserving high-fidelity web content from over **5,000 US local newspapers, TV, and radio stations across all 50 states**. 
-- **Complete Web Preservation**: Full WARC format preservation including HTML, CSS, JavaScript, and dynamic content, not just plaintext
-- **Comprehensive Local Coverage**: 5,000+ outlets across all 50 states
-- **Ongoing Longitudinal Data**: Daily crawls supporting continuous longitudinal analysis vs. fixed-period datasets
-- **High-Fidelity Capture**: Browsertrix headless browser execution captures dynamic content and JavaScript-rendered elements missed by traditional crawlers
-- **Public Access**: Free and publicly available at Internet Archive.
-- **Rich Geographic Metadata**: County-level and FIPS code information enabling fine-grained spatial analysis
-- **Browsable Archive**: Full pages accessible via Internet Archive's Wayback Machine alongside a structured dataset
+USLNDA is **the first large-scale, ongoing US local news archive**. In response to the decline of local journalism, the project preserves web content from more than **5,000 US local newspaper, TV, and radio websites across all 50 states**.
+
+- **Web preservation.** The Internet Archive preserves crawled pages and their resources, including HTML, CSS, and JavaScript, in Web ARChive (WARC) format.
+- **Nationwide local coverage.** The archive includes local newspaper, TV, and radio websites in all 50 US states.
+- **Ongoing collection.** Daily crawls support longitudinal studies of local news.
+- **High-fidelity capture.** Browsertrix uses a headless browser to capture dynamic content, including elements rendered by JavaScript.
+- **Public access.** The collection-wide capture index and the processed dataset are freely available.
+- **Geographic metadata.** The processed dataset includes publisher counties and FIPS codes for county-level analysis.
+- **Browsable archive.** Playback URLs in the processed dataset let readers view archived pages through the Internet Archive's Wayback Machine.
 
 To cite, kindly use:
 ```bibtex
