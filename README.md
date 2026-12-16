@@ -29,8 +29,7 @@ To cite, kindly use:
 
 ### 2.1. Access Dataset
 
-1. USLNDA Internet Archive WARC Collection: https://archive.org/details/us-local-news-data
-2. Processed USLNDA 6-month snapshot: [link](https://app.globus.org/file-manager?origin_id=3c5825aa-0bff-43b0-84c6-a9946e08a2c9&origin_path=%2F)
+USLNDA Internet Archive WARC Collection: https://archive.org/details/us-local-news-data
 
 Consolidated crawl index data for the collection is made available in [CDX](https://archive.org/download/us-local-news-data/us-local-news-data.cdx.gz) and [Parquet](https://archive.org/download/us-local-news-data/us-local-news-data.parquet) formats (updated manually).
 These files can be downloaded for local processing and analytics on fields that are part of a typical 11-column [CDX file](https://archive.org/web/researcher/cdx_file_format.php).
