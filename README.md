@@ -32,19 +32,17 @@ To cite, kindly use:
 | Resource | What it contains | Access |
 | --- | --- | --- |
 | **Processed USLNDA dataset** | Local news capture records from June, 2025 through November, 2026 | [Browse daily Parquet files](data/) |
-| **Internet Archive capture index** | Collection-wide capture metadata, including non-HTML resources and unsuccessful requests | [Download compressed CDX](https://archive.org/download/us-local-news-data/us-local-news-data.cdx.gz) or [download Parquet](https://archive.org/download/us-local-news-data/us-local-news-data.parquet) |
+| **Internet Archive capture index** | Collection-wide capture metadata | [Download compressed CDX](https://archive.org/download/us-local-news-data/us-local-news-data.cdx.gz) or [download Parquet](https://archive.org/download/us-local-news-data/us-local-news-data.parquet) |
 
-#### Processed USLNDA dataset
+#### 2.1.1. Processed USLNDA dataset
 
-**Find a file.** Daily Parquet files are organized by publisher state, publisher county, and UTC capture date.
+- **Find a file.** Daily Parquet files are organized by publisher state, publisher county, and UTC capture date.
 
-```text
-data/STATE/COUNTY/YYYY/MM/DD.parquet
-```
+    ```text
+    data/STATE/COUNTY/YYYY/MM/DD.parquet
+    ```
 
-For example, see the [June 27, 2025 file for Aleutians East, Alaska](data/AK/Aleutians_East/2025/06/27.parquet). The capture date records when a page was archived and may differ from its publication date.
-
-The paper reports 14,685,030 matched captures, of which StorySniffer flagged 9,952,816 as likely article captures. These counts describe captures. A URL may appear at multiple capture times.
+- For example, see the [May 15, 2026 file for Cook County, Illinois](data/IL/Cook/2026/05/15.parquet). The capture date records when a page was archived.
 
 **Read a record.** Each row describes one successful HTML capture (HTTP 200) matched to a local news publisher. The files contain capture metadata.
 
@@ -53,15 +51,43 @@ The paper reports 14,685,030 matched captures, of which StorySniffer flagged 9,9
 - **Wayback Machine playback URL** opens the archived page when available.
 - **`is_news_article`** records whether StorySniffer classified the original URL as a news article.
 
+##### Monthly USLNDA statistics
+
+During the June–September 2025 test phase, the crawl initially covered only some states. Coverage expanded to all 50 states in September 2025, when USLNDA adopted a fixed file format.
+
+Counts are grouped by UTC capture month. Each column narrows the previous one, from all crawl records to successful HTML captures (HTTP 200), then to captures matched to a publisher by hostname and state, and finally to captures that StorySniffer classified as articles. Repeated captures of the same URL count separately.
+
+| Month | Total records | Valid HTML resources | Host matches | Valid articles |
+| :--- | ---: | ---: | ---: | ---: |
+| 2025-06 | 2,046,013 | 176,550 | 70,597 | 39,919 |
+| 2025-07 | 21,977,175 | 1,995,052 | 769,186 | 430,293 |
+| 2025-08 | 5,785,393 | 717,169 | 247,165 | 129,290 |
+| 2025-09 | 11,755,696 | 1,055,558 | 385,684 | 241,801 |
+| 2025-10 | 20,118,700 | 1,790,382 | 632,119 | 433,931 |
+| 2025-11 | 30,208,679 | 2,966,028 | 973,805 | 693,693 |
+| 2025-12 | 38,571,921 | 3,367,204 | 1,244,275 | 831,463 |
+| 2026-01 | 34,389,488 | 3,018,561 | 1,121,911 | 744,514 |
+| 2026-02 | 27,315,834 | 2,848,201 | 899,963 | 651,959 |
+| 2026-03 | 33,703,671 | 3,450,260 | 1,076,437 | 741,481 |
+| 2026-04 | 31,308,043 | 3,655,977 | 1,007,418 | 709,172 |
+| 2026-05 | 37,790,563 | 3,562,010 | 1,239,651 | 808,204 |
+| 2026-06 | 33,025,967 | 3,231,365 | 1,023,971 | 678,725 |
+| 2026-07 | 34,306,444 | 3,291,676 | 1,043,517 | 695,347 |
+| 2026-08 | 24,213,239 | 2,779,979 | 723,945 | 534,612 |
+| 2026-09 | 21,543,698 | 2,047,995 | 576,190 | 420,325 |
+| 2026-10 | 28,189,187 | 2,911,700 | 780,882 | 568,240 |
+| 2026-11 | 25,858,306 | 3,025,508 | 868,314 | 599,847 |
+| **Total** | **462,108,017** | **45,891,175** | **14,685,030** | **9,952,816** |
+
 #### Internet Archive capture index
 
 The compressed CDX and Parquet downloads contain the same 11 metadata fields and are updated manually. The Internet Archive preserves the underlying WARC files and restricts direct WARC downloads. [Browse the index downloads](https://archive.org/download/us-local-news-data) · [View the collection description](https://archive.org/details/us-local-news-data) · [Read the CDX field reference](https://archive.org/web/researcher/cdx_file_format.php)
 
 ### 2.2. USLNDA workflow 
 
-The USLNDA pipeline consists of three main stages:
+The USLNDA pipeline has two phases.
 - **Build Phase** (`build/` directory): Daily crawls using Browsertrix, WARC file generation, and upload to Internet Archive
-- **Process Phase** (`process/` directory): Download WARC files and extract/analyze news article data with geographic metadata
+- **Process Phase** (`process/` directory): Process the public capture index to identify local news articles and add publisher metadata.
 
 #### 2.2.1. Daily Crawling (Build Phase)
 - Browsertrix-based headless browser crawler discovers and archives web content
@@ -77,22 +103,17 @@ The USLNDA pipeline consists of three main stages:
 - MD5 checksum verification and deduplication
 - Retry mechanisms for failed uploads (3+ attempts)
 - Continuous validation of recent uploads (past 3 days)
-- Files accessible via Internet Archive's Wayback Machine and API
+- Archived pages can be viewed through Wayback Machine playback URLs.
 
 #### 2.2.3. Processing and Extraction (Process Phase)
-A multi-stage pipeline extracts structured article data from WARC files:
-1. **Record Filtering**: Process only WARC "response" records
-2. **Content-Type Filtering**: Retain HTML resources only, discard images/scripts/CSS
-3. **Domain Matching**: Verify URLs belong to covered local news websites
-4. **Article Identification**: Apply heuristics and StorySniffer to distinguish articles from directory pages
-5. **Content Extraction**: Extract titles and main text using HTML parsing techniques
-6. **Metadata Enrichment**: Augment with source media type, home county/state, and FIPS code
-7. **Output**: Parquet files partitioned by state, county, and date; summary CSVs with statistics
 
+Follow [Section 4.1](#41-selecting-local-news-articles) to build the daily Parquet files from the public capture index. The index contains capture metadata. Researchers with separate access to WARC files can also extract page titles and text using the [WARC processing scripts](#43-process-scripts).
 
 ---
 
 ## 3. Installation & Requirements
+
+For index processing alone, follow [Section 4.1](#41-selecting-local-news-articles). The Internet Archive CLI, authentication, and Browsertrix are unnecessary for that workflow.
 
 ### 3.1 System Requirements
 - Python 3.x
@@ -103,7 +124,7 @@ A multi-stage pipeline extracts structured article data from WARC files:
 
 Install all required packages:
 ```bash
-pip install feedparser requests beautifulsoup4 storysniffer tqdm internetarchive pandas warcio
+pip install feedparser requests beautifulsoup4 storysniffer tqdm internetarchive pandas warcio pyarrow
 ```
 
 ### 3.3 Environment Variables
@@ -129,6 +150,57 @@ This will prompt for your Internet Archive username and password.
 ---
 
 ## 4. Implementation
+
+### 4.1. Selecting Local News Articles
+
+#### Download the capture index
+
+From the repository root, download the consolidated Parquet index from the [Internet Archive download directory](https://archive.org/download/us-local-news-data). The underlying WARC files are not publicly available for download.
+
+```bash
+curl --fail --location --continue-at - --output us-local-news-data.parquet \
+  https://archive.org/download/us-local-news-data/us-local-news-data.parquet
+```
+
+Alternatively, download the [compressed CDX index](https://archive.org/download/us-local-news-data/us-local-news-data.cdx.gz) and pass `--input us-local-news-data.cdx.gz` below. The script reads it directly. You only need one format.
+
+#### Publisher mapping and dependencies
+
+The repository includes the [full publisher mapping CSV](process/publisher_mapping.csv) used by [the index processor](process/process_uslnda_index.py). Its 27,382 rows cover all 50 states and Washington, DC. A publisher may have multiple rows for original URLs and redirects.
+
+The processor matches captures using `state_code` and the hostname from `website`. It reads `source`, `county`, `fips`, `city-county-long`, and `city-county-lat` to add publisher metadata. The CSV preserves the original FIPS values, including entries such as `2013.0`. For joins with five-digit county codes, remove the trailing `.0` and pad numeric codes with leading zeros (for example, `02013`).
+
+Install the dependencies on Linux using the StorySniffer version recorded in the repository dataset.
+
+```bash
+python3 -m pip install pyarrow storysniffer==1.0.7
+```
+
+#### Process the index
+
+Run the following command from the repository root using the included mapping. Choose a fresh output directory because the script refuses to overwrite existing daily files.
+
+```bash
+python3 process/process_uslnda_index.py \
+  --input us-local-news-data.parquet \
+  --site-csv process/publisher_mapping.csv \
+  --output-dir processed
+```
+
+For a trial run, add `--max-rows 100000` and use `--output-dir processed-sample`. The limit applies to input records, so a small sample may contain no matching captures. The default batch size is 50,000 records. Adjust it with `--batch-size`.
+
+The script implements the four steps in Section 4.1 of the paper, *Selecting Local News Articles*.
+
+1. **Valid HTML filtering.** Keep captures with MIME type `text/html` and HTTP status `200`.
+2. **Domain matching.** Match the state in the WARC filename and the hostname of the original URL to the publisher CSV. The script lowercases hostnames and removes a leading `www.`, preserving other subdomains.
+3. **Metadata enrichment.** Add the publisher’s website, source type, state, county, FIPS code, longitude, and latitude. Build a Wayback Machine playback URL from the UTC capture timestamp and original URL.
+4. **Article identification.** StorySniffer classifies each retained URL and writes a Boolean `is_news_article` flag. Both classifications remain in the output. Filter for `is_news_article = true` to select likely article captures.
+
+#### Inspect the results
+
+Daily files follow `processed/STATE/COUNTY/YYYY/MM/DD.parquet`, using the publisher’s location and UTC capture date. Repeated captures of a URL remain separate. The processor writes `longitude`, `latitude`, and `is_news_article` directly, so no separate annotation or renaming step is needed.
+
+Each run writes `summary.json` and `monthly.csv` under `processed/_stats/<run-id>/`. To compare with the [monthly statistics](#monthly-uslnda-statistics), use `entries`, `successful_html_entries`, `host_matches`, and `valid_articles`, respectively. The `saved_candidates` count excludes matches with invalid timestamps, WARC locations, or publisher metadata. Counts can change with the index snapshot and publisher mapping.
 
 ### 4.2. Build Scripts
 
