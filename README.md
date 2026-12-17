@@ -79,6 +79,12 @@ Counts are grouped by UTC capture month. Each column narrows the previous one, f
 | 2026-11 | 25,858,306 | 3,025,508 | 868,314 | 599,847 |
 | **Total** | **462,108,017** | **45,891,175** | **14,685,030** | **9,952,816** |
 
+##### Article captures by publisher county
+
+![US county map showing article capture counts on a logarithmic scale, with darker reds indicating higher counts](img/us-map.png)
+
+The map groups article captures by the publisher’s county. A story may cover a different location, and repeated captures of the same URL count separately.
+
 #### Internet Archive capture index
 
 The compressed CDX and Parquet downloads contain the same 11 metadata fields and are updated manually. The Internet Archive preserves the underlying WARC files and restricts direct WARC downloads. [Browse the index downloads](https://archive.org/download/us-local-news-data) · [View the collection description](https://archive.org/details/us-local-news-data) · [Read the CDX field reference](https://archive.org/web/researcher/cdx_file_format.php)
