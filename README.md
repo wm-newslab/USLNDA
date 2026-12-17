@@ -29,83 +29,33 @@ To cite, kindly use:
 
 ### 2.1. Access Dataset
 
-USLNDA Internet Archive WARC Collection: https://archive.org/details/us-local-news-data
+| Resource | What it contains | Access |
+| --- | --- | --- |
+| **Processed USLNDA dataset** | Local news capture records from June, 2025 through November, 2026 | [Browse daily Parquet files](data/) |
+| **Internet Archive capture index** | Collection-wide capture metadata, including non-HTML resources and unsuccessful requests | [Download compressed CDX](https://archive.org/download/us-local-news-data/us-local-news-data.cdx.gz) or [download Parquet](https://archive.org/download/us-local-news-data/us-local-news-data.parquet) |
 
-Consolidated crawl index data for the collection is made available in [CDX](https://archive.org/download/us-local-news-data/us-local-news-data.cdx.gz) and [Parquet](https://archive.org/download/us-local-news-data/us-local-news-data.parquet) formats (updated manually).
-These files can be downloaded for local processing and analytics on fields that are part of a typical 11-column [CDX file](https://archive.org/web/researcher/cdx_file_format.php).
-Both the files contain the same information, but formatted differently to support different tools and use-cases.
+#### Processed USLNDA dataset
 
-For example, we can count the number of captures using standard Unix tools (the count will include the header line as well) using the compressed CDX file:
+**Find a file.** Daily Parquet files are organized by publisher state, publisher county, and UTC capture date.
 
-```
-$ zcat us-local-news-data.cdx.gz | wc -l
-384724749
-```
-
-A more detailed breakdown of the holdings can be seen using tools like [CDX Summary](https://github.com/internetarchive/cdx-summary):
-
-```
-$ cdxsummary us-local-news-data.cdx.gz
-[...DELETIA...]
+```text
+data/STATE/COUNTY/YYYY/MM/DD.parquet
 ```
 
-The number of captures can also be counted using tools like [DuckDB](https://duckdb.org/) by running an SQL query on the Parquet file:
+For example, see the [June 27, 2025 file for Aleutians East, Alaska](data/AK/Aleutians_East/2025/06/27.parquet). The capture date records when a page was archived and may differ from its publication date.
 
-```
-$ duckdb -markdown -c "SELECT COUNT(*) AS captures FROM 'us-local-news-data.parquet';"
-| captures  |
-|----------:|
-| 384724748 |
-```
+The paper reports 14,685,030 matched captures, of which StorySniffer flagged 9,952,816 as likely article captures. These counts describe captures. A URL may appear at multiple capture times.
 
-Or count unique `200 OK` HTML pages:
+**Read a record.** Each row describes one successful HTML capture (HTTP 200) matched to a local news publisher. The files contain capture metadata.
 
-```
-$ duckdb -markdown -c "SELECT COUNT(DISTINCT urlkey) AS unique_ok_html FROM 'us-local-news-data.parquet' WHERE mimetype = 'text/html' AND statuscode = 200;"
-| unique_ok_html |
-|---------------:|
-| 16817543       |
-```
+- **Original URL and capture timestamp** identify which page was captured and when.
+- **Publisher metadata** includes outlet type, geographic coordinates, state, county, and FIPS code.
+- **Wayback Machine playback URL** opens the archived page when available.
+- **`is_news_article`** records whether StorySniffer classified the original URL as a news article.
 
-Or describe the fields of the index file:
+#### Internet Archive capture index
 
-```
-$ duckdb -markdown -c "DESCRIBE 'us-local-news-data.parquet';"
-| column_name | column_type |
-|-------------|-------------|
-| urlkey      | VARCHAR     |
-| timestamp   | TIMESTAMP   |
-| original    | VARCHAR     |
-| mimetype    | VARCHAR     |
-| statuscode  | INTEGER     |
-| digest      | VARCHAR     |
-| redirect    | VARCHAR     |
-| robotflags  | VARCHAR     |
-| length      | BIGINT      |
-| offset      | BIGINT      |
-| filename    | VARCHAR     |
-```
-
-Or list the top-10 status codes bu their capture counts:
-
-```
-$ duckdb -markdown -c "SELECT statuscode, COUNT(*) AS count FROM 'us-local-news-data.parquet' GROUP BY statuscode ORDER BY count DESC LIMIT 10;"
-| statuscode |   count   |
-|-----------:|----------:|
-| 200        | 363185722 |
-| 302        | 6919702   |
-| 301        | 6433190   |
-| 404        | 2312738   |
-| 307        | 1628635   |
-| 400        | 1165013   |
-| 204        | 640711    |
-| 201        | 552067    |
-| 206        | 542087    |
-| 429        | 522454    |
-```
-
-The Parquet file can also be loaded as a DataFrame (in R, Pandas, or other similar tools) for scrpting.
-
+The compressed CDX and Parquet downloads contain the same 11 metadata fields and are updated manually. The Internet Archive preserves the underlying WARC files and restricts direct WARC downloads. [Browse the index downloads](https://archive.org/download/us-local-news-data) · [View the collection description](https://archive.org/details/us-local-news-data) · [Read the CDX field reference](https://archive.org/web/researcher/cdx_file_format.php)
 
 ### 2.2. USLNDA workflow 
 
